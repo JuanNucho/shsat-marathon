@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SHSAT Marathon: Endurance Mode</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to bottom right, #1E3A8A, #3B82F6);
+      color: white;
+      padding: 40px;
+    }
+
+    .game-container {
+      background: white;
+      color: black;
+      padding: 30px;
+      border-radius: 16px;
+      max-width: 700px;
+      margin: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    button {
+      margin: 10px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: none;
+      background: #1E3A8A;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2563EB;
+    }
+
+    .bar {
+      height: 20px;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .energy-bar {
+      background: #10B981;
+      width: 100%;
+    }
+
+    .fatigue-bar {
+      background: #EF4444;
+      width: 0%;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<h1>🏁 SHSAT Marathon: Endurance Mode</h1>
+<p>Train your Timing • Pacing • Stamina skills</p>
+
+<div class="game-container">
+
+  <p><strong>Time Remaining:</strong> <span id="timer">60</span>s</p>
+  <p><strong>Score:</strong> <span id="score">0</span></p>
+
+  <div>
+    <p>Energy</p>
+    <div class="bar energy-bar" id="energyBar"></div>
+  </div>
+
+  <div>
+    <p>Fatigue</p>
+    <div class="bar fatigue-bar" id="fatigueBar"></div>
+  </div>
+
+  <hr>
+
+  <p id="scenario"></p>
+
+  <div id="buttons"></div>
+
+  <p id="feedback" style="font-weight:bold;"></p>
+
+</div>
+
+<script>
+
+let time = 60;
+let score = 0;
+let energy = 100;
+let fatigue = 0;
+
+const scenarios = [
+  { text: "Hard question. No clear starting point.", correct: "Skip" },
+  { text: "Two answers clearly wrong.", correct: "Eliminate" },
+  { text: "Straightforward question.", correct: "Solve" },
+  { text: "Time running low. Two eliminated.", correct: "Smart Guess" }
+];
+
+function updateBars() {
+  document.getElementById("energyBar").style.width = energy + "%";
+  document.getElementById("fatigueBar").style.width = fatigue + "%";
+}
+
+function newScenario() {
+  const random = scenarios[Math.floor(Math.random() * scenarios.length)];
+  document.getElementById("scenario").innerText = random.text;
+
+  const buttonsDiv = document.getElementById("buttons");
+  buttonsDiv.innerHTML = "";
+
+  ["Solve", "Skip", "Eliminate", "Smart Guess"].forEach(option => {
+    const btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => checkAnswer(option, random.correct);
+    buttonsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(choice, correct) {
+
+  if (choice === correct) {
+    score += 15;
+    energy -= 5;
+    fatigue += 5;
+    document.getElementById("feedback").innerText = "✅ Strong pacing decision!";
+  } else {
+    score -= 10;
+    energy -= 15;
+    fatigue += 15;
+    document.getElementById("feedback").innerText = "⚠️ That drained stamina.";
+  }
+
+  if (energy < 0) energy = 0;
+  if (fatigue > 100) fatigue = 100;
+
+  document.getElementById("score").innerText = score;
+
+  updateBars();
+  newScenario();
+}
+
+function countdown() {
+  if (time > 0) {
+    time--;
+    document.getElementById("timer").innerText = time;
+
+    if (time % 10 === 0) {
+      fatigue += 5;
+      energy -= 5;
+      updateBars();
+    }
+
+  } else {
+    endGame();
+  }
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  document.getElementById("scenario").innerText = "🏁 Marathon Complete!";
+  document.getElementById("buttons").innerHTML = "";
+  document.getElementById("feedback").innerText =
+    "Final Score: " + score +
+    " | Energy Remaining: " + energy +
+    "% | Fatigue: " + fatigue + "%";
+}
+
+let timerInterval = setInterval(countdown, 1000);
+
+updateBars();
+newScenario();
+
+</script>
+
+</body>
+</html>
